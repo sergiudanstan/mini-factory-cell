@@ -7,9 +7,33 @@
 
 A browser digital twin of one assembly cell in a small factory hall. Three vibratory bowl feeders supply the housing, spring and cap of a push-button. A delta robot loads the parts onto an 8-station indexing dial. A servo press snaps each cap and tests the spring force, a camera checks the cap, a pneumatic unit removes failed parts, and an Epson T3-B401S SCARA palletises good parts into 4 × 6 trays.
 
-**Live:** https://sergiudanstan.github.io/mini-factory-cell/
+**[Launch the mini-factory twin](https://sergiudanstan.github.io/mini-factory-cell/)** · [Releases](https://github.com/sergiudanstan/mini-factory-cell/releases) · [Model specification](docs/SPEC.md)
 
-The public page is one `index.html`. three.js r186 loads from a CDN.
+> Educational virtual assembly cell. The modeled process checks, interlocks, timing and force–travel test do not validate physical machinery or constitute a safety certification.
+
+## Assembly process
+
+```mermaid
+flowchart LR
+  A[Three bowl feeders] --> B[Delta loading]
+  B --> C[Indexed assembly dial]
+  C --> D[Servo press and force test]
+  D --> E[Vision check]
+  E -->|Pass| F[SCARA palletising]
+  E -->|Reject| G[Reject station]
+```
+
+Explore the simulated queue behavior, assembly sequence, inspection, end-of-line sorting and what-if timing. The model shows process dependencies rather than an equipment control specification.
+
+## Quick start
+
+```sh
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/` in a WebGL-capable browser.
+
+The public page is one `index.html`. Three.js r186 loads from a CDN; network access is required.
 
 ## What is in this build
 
@@ -36,6 +60,8 @@ node tests/run.mjs --perturb   # weakens the dial interlock: the mutex checks mu
 
 ## Development
 
-`npm ci && npm test` builds `index.html` and runs the logic tests, `npm run perturb` checks that they can fail, and `npm run smoke` runs the headless page smoke test. See [CONTRIBUTING.md](CONTRIBUTING.md) for branches and releases, [SECURITY.md](SECURITY.md) for reporting vulnerabilities, and [CHANGELOG.md](CHANGELOG.md) for history.
+`npm ci --ignore-scripts && npm test` builds `index.html` and runs the logic tests, `npm run perturb` checks that they can fail, and `npm run smoke` runs the headless page smoke test. See [CONTRIBUTING.md](CONTRIBUTING.md) for branches and releases, [SECURITY.md](SECURITY.md) for reporting vulnerabilities, and [CHANGELOG.md](CHANGELOG.md) for history.
 
 Epson and T3 are trademarks of Seiko Epson Corporation. RNA and Weiss are trademarks of their owners. The equipment here is modelled from public catalogue data; it is not their CAD.
+
+CI checks the generated page against the source, runs the model and browser tests, and requires the deliberate negative probe to fail as expected. Actual machine acceptance and hardware validation are outside this software project.
